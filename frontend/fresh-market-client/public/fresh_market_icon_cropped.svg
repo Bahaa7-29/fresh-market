@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="825" height="495" viewBox="200 60 825 495" role="img" aria-labelledby="title desc">
+  <title id="title">Fresh Market icon</title>
+  <desc id="desc">Cropped Fresh Market emblem: abstract emerald cart and leaves with an orange fruit and two wheels.</desc>
+  <defs>
+    <linearGradient id="emerald" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#52B84A"/>
+      <stop offset=".38" stop-color="#2D6A4F"/>
+      <stop offset="1" stop-color="#0B3528"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#95D840"/>
+      <stop offset=".48" stop-color="#2D9B45"/>
+      <stop offset="1" stop-color="#1B4332"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFB21A"/>
+      <stop offset="1" stop-color="#E85D04"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Abstract FM / fresh-motion symbol -->
+  <g transform="translate(0,8)">
+    <!-- speed lines -->
+    <path d="M252 286h94" fill="none" stroke="url(#leaf)" stroke-width="16" stroke-linecap="round"/>
+    <path d="M220 344h126" fill="none" stroke="url(#leaf)" stroke-width="16" stroke-linecap="round"/>
+    <path d="M252 402h94" fill="none" stroke="url(#leaf)" stroke-width="16" stroke-linecap="round"/>
+
+    <!-- sweeping upper leaf / F stroke -->
+    <path d="M392 430
+      C386 305 414 205 514 151
+      C604 102 744 130 844 72
+      C833 170 783 229 700 255
+      C614 282 523 245 459 302
+      C420 337 408 382 392 430Z" fill="url(#emerald)"/>
+    <path d="M433 344
+      C492 261 599 287 686 258
+      C752 236 799 190 832 125
+      C811 231 754 288 671 314
+      C577 344 499 302 433 388Z" fill="url(#leaf)"/>
+
+    <!-- dynamic M / basket-like lower stroke -->
+    <path d="M395 430
+      C414 352 464 294 527 294
+      C581 294 618 344 660 386
+      L725 310
+      C766 263 823 239 882 254
+      L829 324
+      C799 364 764 412 723 459
+      C706 479 681 479 662 460
+      L595 394
+      C565 364 540 357 517 378
+      C491 402 475 449 461 488
+      L395 488Z" fill="url(#emerald)"/>
+
+    <!-- right leaf -->
+    <path d="M815 245
+      C842 174 913 137 1001 150
+      C976 224 916 269 844 276Z" fill="url(#leaf)"/>
+    <path d="M844 264C884 221 931 188 985 163" fill="none" stroke="#D8F3DC" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+
+    <!-- amber seed/sun -->
+    <circle cx="884" cy="124" r="38" fill="url(#amber)"/>
+    <path d="M870 97c18 4 31 18 35 35" fill="none" stroke="#FFD27A" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+
+    <!-- subtle wheels / smart-market cue -->
+    <circle cx="500" cy="505" r="24" fill="#0B3528"/>
+    <circle cx="762" cy="505" r="24" fill="#0B3528"/>
+  </g>
+
+</svg>

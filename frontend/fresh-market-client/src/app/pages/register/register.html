@@ -1,0 +1,158 @@
+<section class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1>Sign Up</h1>
+      <p>Join Fresh Market to shop faster and track your orders.</p>
+    </div>
+
+    @if (errorMessage) {
+      <div class="error-alert">{{ errorMessage }}</div>
+    }
+
+    <form class="auth-form" (ngSubmit)="onSubmit()">
+      <div class="form-field">
+        <label for="register-fullName">Full Name</label>
+        <input
+          id="register-fullName"
+          name="fullName"
+          type="text"
+          [(ngModel)]="fullName"
+          (input)="clearFieldError('fullName')"
+          [class.input-invalid]="fieldErrors['fullName']"
+          placeholder="e.g. Ahmad Khaled"
+          required
+        />
+        @if (fieldErrors['fullName']) {
+          <span class="field-error">{{ fieldErrors['fullName'] }}</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="register-username">Username</label>
+        <input
+          id="register-username"
+          name="username"
+          type="text"
+          [(ngModel)]="username"
+          (input)="clearFieldError('username')"
+          [class.input-invalid]="fieldErrors['username']"
+          placeholder="letters, numbers, ., _, -"
+          autocomplete="username"
+          required
+        />
+        @if (fieldErrors['username']) {
+          <span class="field-error">{{ fieldErrors['username'] }}</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="register-email">Email</label>
+        <input
+          id="register-email"
+          name="email"
+          type="email"
+          [(ngModel)]="email"
+          (input)="clearFieldError('email')"
+          [class.input-invalid]="fieldErrors['email']"
+          placeholder="name@example.com"
+          autocomplete="email"
+          required
+        />
+        @if (fieldErrors['email']) {
+          <span class="field-error">{{ fieldErrors['email'] }}</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="register-password">Password</label>
+        <div class="password-wrap">
+          <input
+            id="register-password"
+            name="password"
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="password"
+            (input)="clearFieldError('password')"
+            [class.input-invalid]="fieldErrors['password']"
+            placeholder="Strong password"
+            autocomplete="new-password"
+            required
+          />
+          <button
+            type="button"
+            class="eye-toggle"
+            (click)="showPassword = !showPassword"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          >
+            @if (showPassword) {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            } @else {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            }
+          </button>
+        </div>
+        @if (fieldErrors['password']) {
+          <span class="field-error">{{ fieldErrors['password'] }}</span>
+        } @else {
+          <small class="field-hint">
+            Min 8 chars: uppercase, lowercase, number, and symbol (@$!%*?&amp;#._-)
+          </small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="register-confirmPassword">Confirm Password</label>
+        <div class="password-wrap">
+          <input
+            id="register-confirmPassword"
+            name="confirmPassword"
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            [(ngModel)]="confirmPassword"
+            (input)="clearFieldError('confirmPassword')"
+            [class.input-invalid]="fieldErrors['confirmPassword']"
+            placeholder="Repeat your password"
+            autocomplete="new-password"
+            required
+          />
+          <button
+            type="button"
+            class="eye-toggle"
+            (click)="showConfirmPassword = !showConfirmPassword"
+            [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'"
+          >
+            @if (showConfirmPassword) {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            } @else {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            }
+          </button>
+        </div>
+        @if (fieldErrors['confirmPassword']) {
+          <span class="field-error">{{ fieldErrors['confirmPassword'] }}</span>
+        }
+      </div>
+
+      <button type="submit" class="btn-primary btn-full" [disabled]="isLoading">
+        {{ isLoading ? 'Signing up...' : 'Sign Up' }}
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <span>Already have an account?</span>
+      <a routerLink="/login">Sign In</a>
+    </div>
+  </div>
+</section>

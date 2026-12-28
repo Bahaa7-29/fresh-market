@@ -1,0 +1,41 @@
+@if (!isAdminRoute()) {
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a routerLink="/" class="brand">
+        <img src="fresh_market_icon_cropped.svg" alt="Fresh Market Logo" class="brand-logo" width="36" height="36" />
+        <span>Fresh Market</span>
+      </a>
+
+      <nav class="nav-links">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+        <a routerLink="/products" routerLinkActive="active">Products</a>
+        <a routerLink="/track-order" routerLinkActive="active">Track Order</a>
+        <a routerLink="/cart" routerLinkActive="active" class="cart-link">
+          Cart <span class="cart-badge">{{ cart.getTotalCount() }}</span>
+        </a>
+
+        @if (auth.isLoggedIn()) {
+          @if (auth.isAdmin()) {
+            <a routerLink="/admin" routerLinkActive="active" class="nav-pill">Admin Panel</a>
+          } @else {
+            <a routerLink="/my-orders" routerLinkActive="active">My Orders</a>
+          }
+
+          <div class="user-menu">
+            <span class="user-greeting">Hi, {{ auth.getUser()?.fullName }}</span>
+            <button type="button" class="btn btn-outline btn-sm" (click)="auth.logout()">Logout</button>
+          </div>
+        } @else {
+          <div class="auth-actions">
+            <a routerLink="/login" routerLinkActive="active" class="btn btn-ghost btn-sm">Sign In</a>
+            <a routerLink="/signup" routerLinkActive="active" class="btn btn-primary btn-sm">Sign Up</a>
+          </div>
+        }
+      </nav>
+    </div>
+  </header>
+}
+
+<main [class.container]="!isAdminRoute()" [class.admin-host]="isAdminRoute()">
+  <router-outlet></router-outlet>
+</main>

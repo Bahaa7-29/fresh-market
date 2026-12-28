@@ -1,0 +1,74 @@
+<section class="orders-page">
+  <div class="page-header">
+    <div>
+      <h1>My Orders</h1>
+      <p>Track the status and details of your previous supermarket orders.</p>
+    </div>
+    <a routerLink="/products" class="btn-primary">Continue Shopping</a>
+  </div>
+
+  @if (successMessage) {
+    <div class="success-alert">{{ successMessage }}</div>
+  }
+
+  @if (isLoading) {
+    <div class="state-box">Loading your orders...</div>
+  } @else if (errorMessage) {
+    <div class="error-alert">{{ errorMessage }}</div>
+  } @else if (orders.length === 0) {
+    <div class="state-box">
+      <h3>No orders yet</h3>
+      <p>Once you place an order while signed in, it will appear right here.</p>
+      <a routerLink="/products" class="btn-primary">Browse Products</a>
+    </div>
+  } @else {
+    <div class="orders-list">
+      @for (order of orders; track order.orderId) {
+        <article class="order-card">
+          <div class="order-card-header">
+            <div>
+              <span class="order-number">{{ order.orderNumber }}</span>
+              <span class="order-date">{{ order.orderDate | date: 'medium' }}</span>
+            </div>
+            <span class="status-badge status-{{ order.status | lowercase }}">
+              {{ order.status }}
+            </span>
+          </div>
+
+          <div class="order-meta">
+            <span><strong>Delivery:</strong> {{ order.deliveryAddress }}</span>
+            <span><strong>Payment:</strong> {{ order.paymentMethod }}</span>
+          </div>
+
+          <div class="order-items-table">
+            @for (item of order.items; track $index) {
+              <div class="order-item-row">
+                <span class="item-name">{{ item.productName }}</span>
+                <span class="item-qty">x{{ item.quantity }}</span>
+                <span class="item-price">{{ item.subtotal | number: '1.2-2' }} JOD</span>
+              </div>
+            }
+          </div>
+
+          <div class="order-card-footer">
+            <div>
+              <span>Total Paid: </span>
+              <strong>{{ order.totalAmount | number: '1.2-2' }} JOD</strong>
+            </div>
+
+            @if (order.status === 'Pending') {
+              <button
+                type="button"
+                class="btn btn-danger btn-sm"
+                [disabled]="cancellingId === order.orderId"
+                (click)="cancelOrder(order)"
+              >
+                {{ cancellingId === order.orderId ? 'Cancelling...' : 'Cancel Order' }}
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

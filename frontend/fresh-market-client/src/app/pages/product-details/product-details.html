@@ -1,0 +1,88 @@
+<div class="details-nav">
+  <a routerLink="/products" class="back-link">&larr; Back to Products</a>
+</div>
+
+@if (loading) {
+  <div class="state-box">Loading product details...</div>
+} @else if (!product) {
+  <div class="state-box">
+    <h3>Product not found</h3>
+    <p>This item may have been removed or is no longer listed.</p>
+    <a routerLink="/products" class="btn btn-primary btn-sm">Return to Catalog</a>
+  </div>
+} @else {
+  <article class="details-card">
+    <div class="details-media">
+      <img
+        [src]="product.imageUrl || 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22500%22 height=%22400%22><rect width=%22500%22 height=%22400%22 fill=%22%23eef3f0%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Georgia,serif%22 font-size=%2222%22 fill=%22%23879990%22>Fresh Market</text></svg>'"
+        [alt]="product.productName"
+        class="details-img"
+      />
+    </div>
+
+    <div class="details-info">
+      <span class="category-label">{{ product.categoryName }}</span>
+      <h1>{{ product.productName }}</h1>
+
+      <div class="details-price">
+        <strong>{{ product.price.toFixed(2) }} JOD</strong>
+        <span>/ {{ product.unitName }} ({{ product.unitSymbol }})</span>
+      </div>
+
+      <div class="stock-row">
+        <span
+          class="status-pill"
+          [class.in-stock]="remainingStock > 0"
+          [class.out-stock]="remainingStock <= 0"
+        >
+          {{ remainingStock > 0 ? 'In Stock: ' + remainingStock + ' ' + product.unitSymbol : 'Out of Stock' }}
+        </span>
+
+        @if (product.nearestExpirationDate) {
+          <span class="expiry-pill">
+            Best before {{ product.nearestExpirationDate | date:'mediumDate' }}
+          </span>
+        }
+      </div>
+
+      <div class="details-divider"></div>
+
+      <p class="details-desc">
+        {{ product.description || 'Carefully sourced and handled fresh daily for your kitchen.' }}
+      </p>
+
+      @if (feedbackMessage) {
+        <div [class]="isError ? 'error-alert' : 'success-alert'">
+          {{ feedbackMessage }}
+        </div>
+      }
+
+      <div class="purchase-box">
+        <div class="qty-field">
+          <label for="detail-qty">Quantity ({{ product.unitSymbol }})</label>
+          <input
+            id="detail-qty"
+            type="number"
+            class="qty-input"
+            [min]="remainingStock > 0 ? 1 : 0"
+            step="1"
+            [max]="remainingStock"
+            [(ngModel)]="quantity"
+            (keydown)="['.', ',', '-', '+', 'e', 'E'].includes($event.key) ? $event.preventDefault() : null"
+            (change)="quantity = remainingStock <= 0 ? 0 : (quantity < 1 ? 1 : (quantity > remainingStock ? remainingStock : quantity - (quantity % 1)))"
+            [disabled]="remainingStock <= 0"
+          />
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-primary purchase-btn"
+          [disabled]="remainingStock <= 0"
+          (click)="addToCart()"
+        >
+          {{ remainingStock > 0 ? 'Add to Cart' : 'Currently Unavailable' }}
+        </button>
+      </div>
+    </div>
+  </article>
+}

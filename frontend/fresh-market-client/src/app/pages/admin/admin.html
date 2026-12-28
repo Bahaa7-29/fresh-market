@@ -1,0 +1,539 @@
+<div class="admin-shell">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">
+      <a routerLink="/" class="brand-mark">
+        <span class="brand-dot"></span>
+        <div>
+          <span class="brand-title">Fresh Market</span>
+          <span class="brand-sub">Admin Atelier</span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Management</span>
+
+      <button
+        type="button"
+        class="sidebar-link"
+        [class.active]="activeTab === 'dashboard'"
+        (click)="setTab('dashboard')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+        <span>Overview</span>
+      </button>
+
+      <button
+        type="button"
+        class="sidebar-link"
+        [class.active]="activeTab === 'products'"
+        (click)="setTab('products')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+        <span>Products</span>
+        <span class="nav-count">{{ products.length }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="sidebar-link"
+        [class.active]="activeTab === 'batches'"
+        (click)="setTab('batches')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+          <line x1="12" y1="22.08" x2="12" y2="12" />
+        </svg>
+        <span>Inventory &amp; Expiry</span>
+      </button>
+
+      <button
+        type="button"
+        class="sidebar-link"
+        [class.active]="activeTab === 'orders'"
+        (click)="setTab('orders')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+        </svg>
+        <span>Orders</span>
+        @if (summary?.pendingOrders > 0) {
+          <span class="nav-count nav-count-alert">{{ summary.pendingOrders }}</span>
+        }
+      </button>
+
+      <span class="nav-section-label">Catalog Setup</span>
+
+      <button
+        type="button"
+        class="sidebar-link"
+        [class.active]="activeTab === 'categories'"
+        (click)="setTab('categories')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+          <line x1="7" y1="7" x2="7.01" y2="7" />
+        </svg>
+        <span>Categories</span>
+      </button>
+
+      <button
+        type="button"
+        class="sidebar-link"
+        [class.active]="activeTab === 'units'"
+        (click)="setTab('units')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M21.3 8.7l-6-6a1 1 0 0 0-1.4 0L2.7 13.9a1 1 0 0 0 0 1.4l6 6a1 1 0 0 0 1.4 0l11.2-11.2a1 1 0 0 0 0-1.4z" />
+          <line x1="7.5" y1="10.5" x2="9.5" y2="12.5" />
+          <line x1="10.5" y1="7.5" x2="12.5" y2="9.5" />
+          <line x1="13.5" y1="4.5" x2="15.5" y2="6.5" />
+        </svg>
+        <span>Units</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-profile">
+        <div class="admin-avatar">{{ (auth.getUser()?.fullName || 'A').charAt(0) }}</div>
+        <div class="admin-meta">
+          <span class="admin-name">{{ auth.getUser()?.fullName || 'Administrator' }}</span>
+          <span class="admin-role">Store Manager</span>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <a routerLink="/" class="btn btn-outline btn-sm btn-full">View Storefront</a>
+        <button type="button" class="btn btn-ghost btn-sm btn-full logout-btn" (click)="auth.logout()">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <div>
+        <h1>{{ currentHeader.title }}</h1>
+        <p>{{ currentHeader.subtitle }}</p>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" (click)="loadAll()">Refresh Data</button>
+    </header>
+
+    @if (message) {
+      <div [class]="isError ? 'error-alert' : 'success-alert'">
+        {{ message }}
+      </div>
+    }
+
+    <!-- 1. DASHBOARD -->
+    @if (activeTab === 'dashboard' && summary) {
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Total Sales</span>
+          <strong class="stat-value">{{ summary.totalSales | number:'1.2-2' }} <small>JOD</small></strong>
+          <span class="stat-note">Cumulative confirmed revenue</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total Orders</span>
+          <strong class="stat-value">{{ summary.totalOrders }}</strong>
+          <span class="stat-note">{{ summary.pendingOrders }} awaiting review</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Active Products</span>
+          <strong class="stat-value">{{ summary.totalProducts }}</strong>
+          <span class="stat-note">Listed across storefront</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Categories</span>
+          <strong class="stat-value">{{ summary.totalCategories }}</strong>
+          <span class="stat-note">Curated market aisles</span>
+        </div>
+      </div>
+
+      <div class="dashboard-split">
+        <section class="panel-card">
+          <div class="panel-head">
+            <h3>Revenue by Category</h3>
+          </div>
+          <div class="bar-list">
+            @for (item of summary.revenueByCategory; track item.categoryName) {
+              <div class="bar-row">
+                <div class="bar-label">
+                  <span>{{ item.categoryName }}</span>
+                  <strong>{{ item.revenue | number:'1.2-2' }} JOD</strong>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" [style.width.%]="(item.revenue / getMaxRevenue()) * 100"></div>
+                </div>
+              </div>
+            } @empty {
+              <p class="muted-empty">No sales data recorded yet.</p>
+            }
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-head">
+            <h3>Low Stock Alerts</h3>
+          </div>
+          <div class="alert-list">
+            @for (p of summary.lowStockProducts; track p.productId) {
+              <div class="alert-row">
+                <span class="alert-item-name">{{ p.productName }}</span>
+                <span class="pill-badge pill-danger">{{ p.currentStock }} / min {{ p.minStockLevel }}</span>
+              </div>
+            } @empty {
+              <p class="muted-empty">All stock levels are healthy.</p>
+            }
+          </div>
+
+          <div class="panel-divider"></div>
+
+          <div class="panel-head">
+            <h3>Expiring Soon &amp; Expired</h3>
+          </div>
+          <div class="alert-list">
+            @for (b of summary.expiringSoonProducts; track b.batchId) {
+              <div class="alert-row">
+                <span class="alert-item-name">{{ b.productName }} <small>(Qty: {{ b.quantity }})</small></span>
+                <span class="pill-badge" [class.pill-danger]="b.isExpired" [class.pill-warning]="!b.isExpired">
+                  {{ b.isExpired ? 'Expired' : (b.expirationDate | date:'mediumDate') }}
+                </span>
+              </div>
+            } @empty {
+              <p class="muted-empty">No expiring batches within 7 days.</p>
+            }
+          </div>
+        </section>
+      </div>
+    }
+
+    <!-- 2. PRODUCTS -->
+    @if (activeTab === 'products') {
+      <section class="panel-card form-panel">
+        <div class="panel-head">
+          <h3>{{ editingProductId ? 'Edit Product' : 'Add New Product' }}</h3>
+        </div>
+        <div class="form-grid">
+          <div class="field-group">
+            <label>Product Name</label>
+            <input placeholder="e.g. Organic Sourdough" [(ngModel)]="productForm.productName" />
+          </div>
+          <div class="field-group">
+            <label>Price (JOD)</label>
+            <input type="number" placeholder="0.00" [(ngModel)]="productForm.price" />
+          </div>
+          <div class="field-group">
+            <label>Category</label>
+            <select [(ngModel)]="productForm.categoryId">
+              <option value="">Select Category</option>
+              @for (c of categories; track c.categoryId) {
+                <option [value]="c.categoryId">{{ c.categoryName }}</option>
+              }
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Unit</label>
+            <select [(ngModel)]="productForm.unitId">
+              <option value="">Select Unit</option>
+              @for (u of units; track u.unitId) {
+                <option [value]="u.unitId">{{ u.unitName }} ({{ u.unitSymbol }})</option>
+              }
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Min Stock Level</label>
+            <input type="number" placeholder="10" [(ngModel)]="productForm.minStockLevel" />
+          </div>
+          <div class="field-group">
+            <label>Image URL</label>
+            <input placeholder="https://..." [(ngModel)]="productForm.imageUrl" />
+          </div>
+          <div class="field-group field-span-2">
+            <label>Description</label>
+            <input placeholder="Short description for storefront" [(ngModel)]="productForm.description" />
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <label class="check-inline">
+            <input
+              type="checkbox"
+              [checked]="productForm.isFeatured === 1"
+              (change)="productForm.isFeatured = $any($event.target).checked ? 1 : 0"
+            />
+            <span>Highlight as Featured Product on Homepage</span>
+          </label>
+
+          <div class="btn-row">
+            @if (editingProductId) {
+              <button type="button" class="btn btn-outline btn-sm" (click)="cancelEditProduct()">Cancel</button>
+            }
+            <button type="button" class="btn btn-primary btn-sm" (click)="saveProduct()">
+              {{ editingProductId ? 'Save Changes' : 'Add Product' }}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="table-card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Available Stock</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of products; track p.productId) {
+                <tr>
+                  <td class="cell-strong">{{ p.productName }}</td>
+                  <td><span class="pill-badge pill-neutral">{{ p.categoryName }}</span></td>
+                  <td>{{ p.price | number:'1.2-2' }} JOD / {{ p.unitSymbol }}</td>
+                  <td>
+                    <span class="pill-badge" [class.pill-danger]="p.availableQuantity <= p.minStockLevel" [class.pill-success]="p.availableQuantity > p.minStockLevel">
+                      {{ p.availableQuantity }}
+                    </span>
+                  </td>
+                  <td class="text-right">
+                    <div class="btn-row justify-end">
+                      <button type="button" class="btn btn-outline btn-sm" (click)="editProduct(p)">Edit</button>
+                      <button type="button" class="btn btn-danger btn-sm" (click)="deleteProduct(p.productId)">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="empty-cell">No products added yet.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- 3. BATCHES -->
+    @if (activeTab === 'batches') {
+      <section class="panel-card form-panel">
+        <div class="panel-head">
+          <h3>Receive Stock Batch</h3>
+        </div>
+        <div class="form-grid form-grid-inline">
+          <div class="field-group">
+            <label>Product</label>
+            <select [(ngModel)]="batchForm.productId">
+              <option value="">Select Product</option>
+              @for (p of products; track p.productId) {
+                <option [value]="p.productId">{{ p.productName }}</option>
+              }
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Quantity</label>
+            <input type="number" placeholder="Quantity" [(ngModel)]="batchForm.quantity" />
+          </div>
+          <div class="field-group">
+            <label>Expiration Date</label>
+            <input type="date" [(ngModel)]="batchForm.expirationDate" />
+          </div>
+          <div class="field-group field-action">
+            <button type="button" class="btn btn-primary btn-full" (click)="addBatch()">Add Batch</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="table-card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Expiration Date</th>
+                <th>Received</th>
+                <th class="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (b of batches; track b.batchId) {
+                <tr>
+                  <td class="cell-strong">{{ b.productName }}</td>
+                  <td>{{ b.quantity }}</td>
+                  <td>{{ b.expirationDate ? (b.expirationDate | date:'mediumDate') : 'No Expiry' }}</td>
+                  <td>{{ b.receivedDate | date:'mediumDate' }}</td>
+                  <td class="text-right">
+                    <button type="button" class="btn btn-danger btn-sm" (click)="deleteBatch(b.batchId)">Delete</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="empty-cell">No inventory batches found.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- 4. ORDERS -->
+    @if (activeTab === 'orders') {
+      <section class="table-card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Update Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (o of orders; track o.orderId) {
+                <tr>
+                  <td class="cell-strong">{{ o.orderNumber }}</td>
+                  <td>{{ o.customerName }}</td>
+                  <td>{{ o.phoneNumber }}</td>
+                  <td class="cell-strong">{{ o.totalAmount | number:'1.2-2' }} JOD</td>
+                  <td>
+                    <span class="status-badge status-{{ o.status | lowercase }}">
+                      {{ o.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <select class="status-select" [ngModel]="o.status" (ngModelChange)="updateStatus(o.orderId, $event)">
+                      <option value="Pending">Pending</option>
+                      <option value="Confirmed">Confirmed</option>
+                      <option value="Delivered">Delivered</option>
+                      <option value="Cancelled">Cancelled</option>
+                    </select>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="6" class="empty-cell">No orders placed yet.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- 5. CATEGORIES -->
+    @if (activeTab === 'categories') {
+      <section class="panel-card form-panel">
+        <div class="panel-head">
+          <h3>Add New Category</h3>
+        </div>
+        <div class="form-grid form-grid-3">
+          <div class="field-group">
+            <label>Category Name</label>
+            <input placeholder="e.g. Artisanal Bakery" [(ngModel)]="categoryForm.categoryName" />
+          </div>
+          <div class="field-group">
+            <label>Description</label>
+            <input placeholder="Short category summary" [(ngModel)]="categoryForm.description" />
+          </div>
+          <div class="field-group field-action">
+            <button type="button" class="btn btn-primary btn-full" (click)="addCategory()">Add Category</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="table-card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th class="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of categories; track c.categoryId) {
+                <tr>
+                  <td class="cell-strong">{{ c.categoryName }}</td>
+                  <td>{{ c.description || '—' }}</td>
+                  <td class="text-right">
+                    <button type="button" class="btn btn-danger btn-sm" (click)="deleteCategory(c.categoryId)">Delete</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="3" class="empty-cell">No categories created yet.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- 6. UNITS -->
+    @if (activeTab === 'units') {
+      <section class="panel-card form-panel">
+        <div class="panel-head">
+          <h3>Add Measurement Unit</h3>
+        </div>
+        <div class="form-grid form-grid-3">
+          <div class="field-group">
+            <label>Unit Name</label>
+            <input placeholder="e.g. Kilogram" [(ngModel)]="unitForm.unitName" />
+          </div>
+          <div class="field-group">
+            <label>Symbol</label>
+            <input placeholder="e.g. kg" [(ngModel)]="unitForm.unitSymbol" />
+          </div>
+          <div class="field-group field-action">
+            <button type="button" class="btn btn-primary btn-full" (click)="addUnit()">Add Unit</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="table-card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Unit Name</th>
+                <th>Symbol</th>
+                <th class="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of units; track u.unitId) {
+                <tr>
+                  <td class="cell-strong">{{ u.unitName }}</td>
+                  <td><span class="pill-badge pill-neutral">{{ u.unitSymbol }}</span></td>
+                  <td class="text-right">
+                    <button type="button" class="btn btn-danger btn-sm" (click)="deleteUnit(u.unitId)">Delete</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="3" class="empty-cell">No units created yet.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  </div>
+</div>

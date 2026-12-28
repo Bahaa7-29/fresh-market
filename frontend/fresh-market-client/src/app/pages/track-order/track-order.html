@@ -1,0 +1,95 @@
+<section class="track-page">
+  <div class="track-header">
+    <h1>Track Your Order</h1>
+    <p>Enter your order number to check live preparation and delivery status.</p>
+  </div>
+
+  <form class="track-search-box" (ngSubmit)="searchOrder()">
+    <input
+      type="text"
+      name="orderNumber"
+      [(ngModel)]="orderNumberInput"
+      placeholder="e.g. ORD-20261207-4821"
+      required
+    />
+    <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+      {{ isLoading ? 'Searching...' : 'Track Order' }}
+    </button>
+  </form>
+
+  @if (errorMessage) {
+    <div class="error-alert">{{ errorMessage }}</div>
+  }
+
+  @if (successMessage) {
+    <div class="success-alert">{{ successMessage }}</div>
+  }
+
+  @if (order) {
+    <article class="track-card">
+      <div class="track-card-top">
+        <div>
+          <span class="order-number">{{ order.orderNumber }}</span>
+          <span class="order-date">Placed on {{ order.orderDate | date: 'medium' }}</span>
+        </div>
+        <span class="status-badge status-{{ order.status | lowercase }}">
+          {{ order.status }}
+        </span>
+      </div>
+
+      @if (order.status !== 'Cancelled') {
+        <div class="progress-steps">
+          <div class="step" [class.done]="true">
+            <span class="dot">1</span>
+            <span>Pending</span>
+          </div>
+          <div class="line" [class.done]="order.status === 'Confirmed' || order.status === 'Delivered'"></div>
+          <div class="step" [class.done]="order.status === 'Confirmed' || order.status === 'Delivered'">
+            <span class="dot">2</span>
+            <span>Confirmed</span>
+          </div>
+          <div class="line" [class.done]="order.status === 'Delivered'"></div>
+          <div class="step" [class.done]="order.status === 'Delivered'">
+            <span class="dot">3</span>
+            <span>Delivered</span>
+          </div>
+        </div>
+      }
+
+      <div class="order-meta">
+        <span><strong>Payment:</strong> {{ order.paymentMethod }}</span>
+      </div>
+
+      <div class="order-items-table">
+        @for (item of order.items; track $index) {
+          <div class="order-item-row">
+            <span class="item-name">{{ item.productName }}</span>
+            <span class="item-qty">x{{ item.quantity }}</span>
+            <span class="item-price">{{ item.subtotal | number: '1.2-2' }} JOD</span>
+          </div>
+        }
+      </div>
+
+      <div class="track-footer">
+        <div>
+          <span>Total Amount: </span>
+          <strong>{{ order.totalAmount | number: '1.2-2' }} JOD</strong>
+        </div>
+
+        <div class="track-actions">
+          @if (order.status === 'Pending' && auth.isLoggedIn()) {
+            <button
+              type="button"
+              class="btn btn-danger btn-sm"
+              [disabled]="isCancelling"
+              (click)="cancelTrackedOrder()"
+            >
+              {{ isCancelling ? 'Cancelling...' : 'Cancel Order' }}
+            </button>
+          }
+          <a routerLink="/products" class="btn btn-outline btn-sm">Continue Shopping</a>
+        </div>
+      </div>
+    </article>
+  }
+</section>

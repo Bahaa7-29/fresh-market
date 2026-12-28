@@ -1,0 +1,4 @@
+@fresh_market_api_HostAddress = http://localhost:5112
+
+GET {{fresh_market_api_HostAddress}}/api/products
+Accept: application/json

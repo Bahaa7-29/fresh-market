@@ -1,0 +1,173 @@
+<section class="hero-banner">
+  <div class="hero-content">
+    <span class="hero-badge">
+      <span class="pulse-dot"></span>
+      Open &amp; Delivering Today
+    </span>
+
+    <h1>Fresh Food, Delivered Fast</h1>
+    <p>Order your daily groceries online and pay cash when they arrive at your door.</p>
+
+    <div class="hero-search-bar">
+      <input
+        #searchInput
+        type="text"
+        placeholder="Search milk, bread, fruits..."
+        (input)="0"
+        (keydown.enter)="searchLink.click()"
+      />
+      <a
+        #searchLink
+        [routerLink]="['/products']"
+        [queryParams]="searchInput.value.trim() ? { search: searchInput.value.trim() } : {}"
+        class="btn btn-primary"
+      >
+        Search
+      </a>
+    </div>
+
+    <div class="hero-quick-links">
+      <a routerLink="/products" class="btn btn-dark btn-sm">Shop All Items</a>
+      <a routerLink="/products" [queryParams]="{ availableOnly: true }" class="btn btn-outline btn-sm">
+        In Stock Now
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="float-card">
+      <span class="float-badge success">✓</span>
+      <div>
+        <strong>100% Fresh</strong>
+        <span>Checked daily before delivery</span>
+      </div>
+    </div>
+
+    <div class="float-card">
+      <span class="float-badge accent">JOD</span>
+      <div>
+        <strong>Cash on Delivery</strong>
+        <span>No card needed — pay at your door</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3-Step Visual Guide -->
+<section class="steps-strip">
+  <div class="step-item">
+    <div class="step-num">1</div>
+    <div>
+      <strong>Pick Items</strong>
+      <span>Add groceries to your cart</span>
+    </div>
+  </div>
+
+  <span class="step-arrow">&rarr;</span>
+
+  <div class="step-item">
+    <div class="step-num">2</div>
+    <div>
+      <strong>Place Order</strong>
+      <span>Enter your address in seconds</span>
+    </div>
+  </div>
+
+  <span class="step-arrow">&rarr;</span>
+
+  <div class="step-item">
+    <div class="step-num">3</div>
+    <div>
+      <strong>Pay at Door</strong>
+      <span>Fast delivery right to you</span>
+    </div>
+  </div>
+</section>
+
+@if (feedbackMessage) {
+  <div [class]="isError ? 'error-alert' : 'success-alert'">
+    {{ feedbackMessage }}
+  </div>
+}
+
+<!-- Categories Section -->
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title">Shop by Category</h2>
+      <p class="section-sub">Tap a category to see its items</p>
+    </div>
+    <a routerLink="/products" class="section-link">See All &rarr;</a>
+  </div>
+
+  <div class="category-grid">
+    @for (cat of categories; track cat.categoryId; let i = $index) {
+      <a
+        [routerLink]="['/products']"
+        [queryParams]="{ categoryId: cat.categoryId }"
+        class="category-card"
+      >
+        <div class="cat-badge">0{{ i + 1 }}</div>
+        <div class="cat-text">
+          <h3>{{ cat.categoryName }}</h3>
+          <span class="category-cta">Open aisle &rarr;</span>
+        </div>
+      </a>
+    }
+  </div>
+</section>
+
+<!-- Popular Products Section -->
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title">Popular Items</h2>
+      <p class="section-sub">Most ordered fresh products this week</p>
+    </div>
+    <a routerLink="/products" class="section-link">See All &rarr;</a>
+  </div>
+
+  <div class="product-grid">
+    @for (product of featuredProducts; track product.productId) {
+      <article class="product-card">
+        <a [routerLink]="['/products', product.productId]" class="product-media">
+          <img
+            [src]="product.imageUrl || 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eef3f0%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Georgia,serif%22 font-size=%2218%22 fill=%22%23879990%22>Fresh Market</text></svg>'"
+            [alt]="product.productName"
+            class="product-img"
+          />
+          <span
+            class="stock-pill"
+            [class.in-stock]="getRemaining(product) > 0"
+            [class.out-stock]="getRemaining(product) <= 0"
+          >
+            {{ getRemaining(product) > 0 ? 'In Stock (' + getRemaining(product) + ')' : 'Sold Out' }}
+          </span>
+        </a>
+
+        <div class="product-body">
+          <a [routerLink]="['/products', product.productId]">
+            <h3>{{ product.productName }}</h3>
+          </a>
+
+          <p class="price">
+            <strong>{{ product.price.toFixed(2) }} JOD</strong>
+            <span>/ {{ product.unitSymbol }}</span>
+          </p>
+
+          <div class="card-actions">
+            <a [routerLink]="['/products', product.productId]" class="btn btn-outline btn-sm">Info</a>
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              [disabled]="getRemaining(product) <= 0"
+              (click)="addToCart(product)"
+            >
+              {{ getRemaining(product) > 0 ? '+ Add' : 'Sold Out' }}
+            </button>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+</section>

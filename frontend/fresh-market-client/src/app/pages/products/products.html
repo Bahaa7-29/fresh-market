@@ -1,0 +1,161 @@
+<header class="catalog-header">
+  <div>
+    <span class="catalog-eyebrow">Curated Market</span>
+    <h1 class="page-title">All Products</h1>
+    <p>Filter by aisle, price range, or availability to find what you need.</p>
+  </div>
+  <span class="items-count">{{ products.length }} {{ products.length === 1 ? 'item' : 'items' }}</span>
+</header>
+
+<section class="modern-filter-wrap">
+  <div class="category-pills" role="tablist" aria-label="Categories">
+    <button
+      type="button"
+      class="cat-pill"
+      [class.active]="filters.categoryId === ''"
+      (click)="selectCategory('')"
+    >
+      All Aisles
+    </button>
+
+    @for (cat of categories; track cat.categoryId) {
+      <button
+        type="button"
+        class="cat-pill"
+        [class.active]="filters.categoryId === '' + cat.categoryId"
+        (click)="selectCategory(cat.categoryId)"
+      >
+        {{ cat.categoryName }}
+      </button>
+    }
+  </div>
+
+  <div class="toolbar-row">
+    <div class="search-capsule">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input
+        type="text"
+        placeholder="Search milk, bread, fruits..."
+        [(ngModel)]="filters.search"
+        (input)="loadProducts()"
+      />
+      @if (filters.search) {
+        <button
+          type="button"
+          class="clear-search"
+          (click)="filters.search = ''; loadProducts()"
+          aria-label="Clear search"
+        >
+          &times;
+        </button>
+      }
+    </div>
+
+    <div class="toolbar-controls">
+      <div class="price-capsule" title="Price in JOD (0 – 500)">
+        <span class="capsule-tag">JOD</span>
+        <input
+          type="number"
+          min="0"
+          [max]="MAX_PRICE_LIMIT"
+          step="1"
+          placeholder="Min"
+          [(ngModel)]="filters.minPrice"
+          (keydown)="blockInvalidKeys($event)"
+          (change)="onPriceChange('minPrice')"
+        />
+        <span class="range-sep">to</span>
+        <input
+          type="number"
+          [min]="filters.minPrice || 0"
+          [max]="MAX_PRICE_LIMIT"
+          step="1"
+          placeholder="Max"
+          [(ngModel)]="filters.maxPrice"
+          (keydown)="blockInvalidKeys($event)"
+          (change)="onPriceChange('maxPrice')"
+        />
+      </div>
+
+      <select class="sort-capsule" [(ngModel)]="filters.sortBy" (change)="loadProducts()">
+        <option value="name_asc">Sort: Name A–Z</option>
+        <option value="name_desc">Sort: Name Z–A</option>
+        <option value="price_asc">Price: Low &rarr; High</option>
+        <option value="price_desc">Price: High &rarr; Low</option>
+      </select>
+
+      <button
+        type="button"
+        class="toggle-capsule"
+        [class.active]="filters.availableOnly"
+        (click)="filters.availableOnly = !filters.availableOnly; loadProducts()"
+      >
+        <span class="toggle-dot"></span>
+        In Stock
+      </button>
+
+      @if (filters.search || filters.categoryId || filters.minPrice || filters.maxPrice || filters.availableOnly || filters.sortBy !== 'name_asc') {
+        <button type="button" class="btn btn-ghost btn-sm" (click)="resetFilters()">Reset</button>
+      }
+    </div>
+  </div>
+</section>
+
+@if (feedbackMessage) {
+  <div [class]="isError ? 'error-alert' : 'success-alert'">
+    {{ feedbackMessage }}
+  </div>
+}
+
+<div class="product-grid">
+  @for (product of products; track product.productId) {
+    <article class="product-card">
+      <a [routerLink]="['/products', product.productId]" class="product-media">
+        <img
+          [src]="product.imageUrl || 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22400%22 height=%22300%22 fill=%22%23eef3f0%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Georgia,serif%22 font-size=%2218%22 fill=%22%23879990%22>Fresh Market</text></svg>'"
+          [alt]="product.productName"
+          class="product-img"
+        />
+        <span
+          class="stock-pill"
+          [class.in-stock]="getRemaining(product) > 0"
+          [class.out-stock]="getRemaining(product) <= 0"
+        >
+          {{ getRemaining(product) > 0 ? 'Available (' + getRemaining(product) + ')' : 'Out of Stock' }}
+        </span>
+      </a>
+
+      <div class="product-body">
+        <span class="category-tag">{{ product.categoryName }}</span>
+        <a [routerLink]="['/products', product.productId]">
+          <h3>{{ product.productName }}</h3>
+        </a>
+        <p class="price">
+          <strong>{{ product.price.toFixed(2) }} JOD</strong>
+          <span>/ {{ product.unitSymbol }}</span>
+        </p>
+
+        <div class="card-actions">
+          <a [routerLink]="['/products', product.productId]" class="btn btn-outline btn-sm">Details</a>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            [disabled]="getRemaining(product) <= 0"
+            (click)="addToCart(product)"
+          >
+            {{ getRemaining(product) > 0 ? '+ Add' : 'Sold Out' }}
+          </button>
+        </div>
+      </div>
+    </article>
+  } @empty {
+    <div class="state-box empty-full">
+      <h3>No products match your filters</h3>
+      <p>Try clearing your search or adjusting the price range to see more items.</p>
+      <button type="button" class="btn btn-primary btn-sm" (click)="resetFilters()">Reset Filters</button>
+    </div>
+  }
+</div>
