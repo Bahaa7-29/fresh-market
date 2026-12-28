@@ -25,6 +25,7 @@ An ordering and inventory website for a grocery store, built end to end with Ang
 - JWT sign-in with customer and admin roles
 - Passwords hashed with PBKDF2 and a random salt
 - Signing out revokes the token on the server
+- Sign-in, sign-up and order tracking are rate limited
 
 ## Screenshots
 
@@ -77,3 +78,5 @@ You need the .NET 10 SDK, Node.js and an Oracle database.
    ```
 
 The `admin` account is created on first start, using `Seed:AdminPassword`.
+
+To try the store as a customer, sign in with username `demo` and password `Demo@1234`. This account exists only when the API runs in development mode.

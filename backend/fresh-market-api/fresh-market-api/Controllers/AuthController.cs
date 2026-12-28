@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using fresh_market_api.data;
@@ -38,6 +39,7 @@ namespace fresh_market_api.Controllers
             _config = config;
         }
 
+        [EnableRateLimiting("strict")]
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {
@@ -88,6 +90,7 @@ namespace fresh_market_api.Controllers
             });
         }
 
+        [EnableRateLimiting("strict")]
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {

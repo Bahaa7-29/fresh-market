@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using fresh_market_api.data;
 using fresh_market_api.helpers;
@@ -201,6 +202,7 @@ namespace fresh_market_api.Controllers
         }
 
         // التتبع مفتوح بدون تسجيل دخول، فما بنرجّع اسم الزبون ولا عنوانه
+        [EnableRateLimiting("strict")]
         [HttpGet("track/{orderNumber}")]
         public async Task<IActionResult> TrackOrderByNumber(string orderNumber)
         {

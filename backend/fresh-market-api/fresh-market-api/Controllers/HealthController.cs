@@ -25,9 +25,9 @@ namespace fresh_market_api.Controllers
 
                 return StatusCode(500, new { message = "فشل الاتصال بأوراكل" });
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, new { error = ex.Message });
+                return StatusCode(500, new { message = "فشل الاتصال بأوراكل" });
             }
         }
     }
